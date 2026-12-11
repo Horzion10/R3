@@ -1,0 +1,34 @@
+# Default R3 inference configuration for InternVL3-8B (Cross-Architecture Generality)
+# Matches Paper Sec. 3.1-3.4, Table 1 & Author Response [2]
+backbone: internvl3
+model_path: OpenGVLab/InternVL3-8B
+dtype: bfloat16
+attn_implementation: sdpa
+
+# Dynamic tiling configuration: 448x448 tiles, Table 1 max_num=128
+input_tile_size: 448
+max_num_tiles: 128
+
+# Stage 1: Entity parsing & Multi-View Visual Evidence Retrieval (Sec. 3.1-3.2)
+max_entities: 3
+select_layers_1based: [15]           # Layer 15 of 28, averaged across all 28 attention heads
+focus_prompt_template: "Please focus on {entity}."
+background_prior_prefix: "Please focus on"
+gaussian_sigma: 1.5
+proposal_threshold: 0.65
+top_k_per_view: 2
+shuffle_tile_size: 512
+shuffle_expand_factor: 1.2
+shuffle_seed: 2077
+fusion_nms_iou: 0.5
+max_candidates_per_entity: 4
+
+# Stage 2: Model-Native Evidence Reranking (Sec. 3.3)
+rerank_prompt_template: "Does this image contain {entity}? Answer Yes or No."
+
+# Stage 3: Retrieval-Augmented Visual Reading (Sec. 3.4)
+dedup_nms_iou: 0.5
+evidence_cell_size: 512
+decoding_mode: greedy    # greedy (do_sample=False, Table 1) or choice_logit (controlled sweeps)
+max_new_tokens: 16
+use_kv_prefix_cache: true
