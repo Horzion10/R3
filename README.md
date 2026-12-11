@@ -68,7 +68,7 @@ R3/
 | **Intermediate Layer(s) & Heads** | Layers `18–20 / 28` (all `28` heads averaged) | Layer `15 / 28` (all `28` heads averaged) |
 | **Smoothing & Prior Subtraction** | Gaussian `sigma = 1.5`, `[0, 1]` norm, subtract normalized `"Please focus on"` prior, clip `< 0`, renormalize to `[0, 1]` | Same |
 | **Threshold & Connected Components** | Fixed `threshold = 0.65`, 8-connected components ranked by summed relevance, top-2 boxes/view (`R_2`) | Same |
-| **Shuffled View $I^s$** | `512 x 512` core tiles, `1.2x` center expansion (shifted inward at boundaries), `seed = 2077`, boundary-split inverse mapping $T_s^{-1}$ | Same |
+| **Shuffled View** ($I^s$) | `512 x 512` core tiles, `1.2x` center expansion (shifted inward at boundaries), `seed = 2077`, boundary-split inverse mapping $T_s^{-1}$ | Same |
 | **Cross-View Fusion** | `NMS` at `IoU = 0.5` retaining larger summed-relevance score (`<= 4` original-image crops/entity) | Same |
 | **Evidence Canvas & Decoding** | Cross-entity dedup at `IoU = 0.5` in entity-extraction order, `512`-cell near-square padded canvas, greedy decoding (`do_sample=False`), unified option-letter parsing | Same |
 
@@ -78,7 +78,7 @@ R3/
 
 ## Experimental Results
 
-### 1. Main Results on High-Resolution VQA Benchmarks (Table 1, Unweighted Macro-Average %)
+### 1. Main Results on High-Resolution VQA Benchmarks (Table 1, Open-Source Backbones, Unweighted Macro-Average %)
 
 | Method | Backbone | Train-Free | V\* Attr. | V\* Spatial | **V\* Avg.** | HR-4K FSP | HR-4K FCP | **HR-4K Avg.** | HR-8K FSP | HR-8K FCP | **HR-8K Avg.** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -114,6 +114,8 @@ For `M` extracted entities per question, R³ executes:
 | **V\*Bench** (`max M=2`) | `1.72s` / `4.3k` / `18.3G` | `3.99s` (`2.3x`) / `18.4G` | `4.30s` (`2.5x`) / `10.0k` / `18.2G` | `M=1/2`: `4.15s / 4.51s` |
 | **HR-Bench 4K** (`max M=3`) | `3.42s` / `8.1k` / `19.3G` | `7.08s` (`2.1x`) / `19.4G` | `7.98s` (`2.3x`) / `17.7k` / `18.8G` | `M=1/2/3`: `7.74s / 8.25s / 9.63s` (`2.8x` at `M=3`) |
 | **HR-Bench 8K** (`max M=3`) | `3.51s` / `8.1k` / `19.3G` | `7.25s` (`2.1x`) / `19.4G` | `8.80s` (`2.5x`) / `17.8k` / `19.0G` | `M=1/2/3`: `8.51s / 9.12s / 10.80s` (`3.1x` at `M=3`) |
+
+*Note: Reproduced HiDe timings are measured on the same A100-80GB GPU under identical BF16/SDPA settings (matching HiDe's reported `2.0x` overhead); `scripts/benchmark_efficiency.py` benchmarks Base vs. R³ directly.*
 
 ### 4. Controlled Budget-Matched Baseline, Multi-Seed Robustness & Paired Confidence Intervals
 
